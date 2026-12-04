@@ -204,6 +204,8 @@
   #v3-bar2 input[type=range]{width:110px;padding:0}
   #v3-bar2 span{min-width:38px;color:var(--text-sub)}
   #v3-day{position:absolute;right:12px;bottom:10px;max-width:380px;max-height:45%;overflow:auto;font-size:11px;line-height:1.7;background:rgba(255,255,255,.93);padding:8px 10px;border-radius:8px;border:1px solid var(--border-color)}
+  #v3-pad{position:absolute;left:14px;bottom:52px;display:none;grid-template-columns:repeat(3,46px);gap:5px}
+  #v3-pad button{height:42px;padding:0;font-size:16px;opacity:.92;touch-action:none}
 </style>
 </head>
 <body>
@@ -247,7 +249,19 @@
       <button onclick="addFloor('カーペット', '#f3e8ff', 6, 6)"><span class="color-dot" style="background:#f3e8ff"></span>カーペット</button>
       <button onclick="addFloor('デッキ・テラス', '#ffedd5', 8, 3)"><span class="color-dot" style="background:#ffedd5"></span>ウッドデッキ</button>
     </div>
-    <div class="help-text">※床の四隅ドラッグで広さ変更、ダブルクリックでラベル名を編集できます。</div>
+    <div class="help-text">※床の四隅ドラッグで広さ変更、ダブルクリックでラベル名を編集できます。選択した部品の上の○をドラッグすると自由に回転（Shiftで15°刻み）、選択バーの「角度」で数値指定もできます。</div>
+  </div>
+
+  <!-- 外構 -->
+  <div class="section">
+    <div class="section-title">外構（外観）を設置</div>
+    <div class="btn-grid">
+      <button onclick="addOuter('grass', '草地', '#b9e0a5', 10, 8)">🌿 草地（草混じり）</button>
+      <button onclick="addOuter('asphalt', 'アスファルト', '#8b95a3', 8, 6)">⬛ アスファルト</button>
+      <button onclick="addOuter('road', '道路', '#7d8794', 24, 10)">🛣️ 道路</button>
+      <button onclick="addOuter('gutter', '側溝', '#c3c9cf', 12, 1)">🕳️ 側溝</button>
+    </div>
+    <div class="help-text">※床と同じく四隅ドラッグで広さ変更・回転できます。道路と側溝は長い辺の向きに白線・グレーチングが付きます。</div>
   </div>
 
   <!-- 壁・建具・方位 -->
@@ -289,6 +303,13 @@
       <button onclick="addFurniture('pendant', 'ペンダント灯', 0.4, 0.4)">💡 ペンダント灯</button>
       <button onclick="addFurniture('wic', 'WIC', 1.8, 1.5)">👗 WIC</button>
       <button onclick="addFurniture('shelf', '汎用収納棚', 0.9, 0.4)">🗄️ 汎用収納棚</button>
+      <button onclick="addFurniture('low_cupboard', 'ロー食器棚', 1.2, 0.45)">🍽️ ロー食器棚</button>
+      <button onclick="addFurniture('low_range', 'ロー収納棚', 1.2, 0.45)">📦 ロー収納棚(レンジ台)</button>
+      <button onclick="addFurniture('pegboard', '有孔ボード', 1.2, 0.3)" style="grid-column: span 2;">🎒 有孔ボード（登山ザック）</button>
+      <button onclick="addFurniture('person', '人（立つ）', 0.5, 0.4)">🧍 人（立つ）</button>
+      <button onclick="addFurniture('person_sit', '人（座る）', 0.5, 0.75)">🪑 人（座る）</button>
+      <button onclick="addFurniture('car', '車', 4.2, 1.8)" style="grid-column: span 2;">🚗 車</button>
+      <button onclick="addFurniture('vinyl_house', 'ビニールハウス', 5.4, 1.8)" style="grid-column: span 2;">🌱 ビニールハウス（畑・高さ2.1m×幅1.8m）</button>
     </div>
   </div>
 
@@ -305,12 +326,34 @@
     </div>
   </div>
 
-  <!-- 背景トレース（下敷き画像） -->
+  <!-- 間取り全体の回転 -->
   <div class="section">
-    <div class="section-title">下敷き画像（トレース）</div>
+    <div class="section-title">間取り全体を回転（北に合わせる）</div>
+    <div class="control-row">
+      <input type="range" id="plan-rot" min="-180" max="180" step="0.5" value="0" style="width:120px;">
+      <input type="number" id="plan-rot-n" step="0.1" value="0" style="width:62px;"><span>°</span>
+    </div>
+    <div class="control-row">
+      <button onclick="planRotateBy(-90)" style="flex:1;">↺ 90°</button>
+      <button onclick="planRotateBy(90)" style="flex:1;">↻ 90°</button>
+      <button onclick="planRotateBy(-1)">−1°</button>
+      <button onclick="planRotateBy(1)">＋1°</button>
+    </div>
+    <div class="control-row">
+      <button onclick="planAlignCompass()" style="flex:1;">🧭 方位マークを北(上)に合わせる</button>
+    </div>
+    <div class="control-row">
+      <button onclick="planRotateTo(0)" style="flex:1;">回転を元に戻す (0°)</button>
+    </div>
+    <div class="help-text">間取り全体を回転します（敷地図の画像は回転しません）。3Dの日当たり・窓の向きも、回転後の「上＝北」で計算します。</div>
+  </div>
+
+  <!-- 敷地図・下敷き画像 -->
+  <div class="section">
+    <div class="section-title">敷地図・下敷き画像</div>
     <div class="control-row">
       <label class="file-btn" style="width:100%;">
-        🖼️ 間取り図画像を読込
+        🖼️ 敷地図／画像を読込
         <input type="file" id="bg-image-input" accept="image/*" style="display:none">
       </label>
     </div>
@@ -319,6 +362,34 @@
       <input type="range" id="bg-opacity" min="0" max="1" step="0.05" value="0.4" style="width:130px;">
       <button onclick="clearBgImage()" style="padding:3px 6px;">解除</button>
     </div>
+    <div class="control-row">
+      <span>縮尺 1/</span><input type="number" id="bg-den" value="250" min="1" style="width:56px;">
+      <span>解像度</span><input type="number" id="bg-dpi" value="300" min="10" style="width:56px;"><span>dpi</span>
+    </div>
+    <div class="control-row">
+      <button onclick="bgApplyScale()" style="flex:1;">縮尺を適用</button>
+      <button onclick="bgCalib()" style="flex:1;">📏 2点で実寸合わせ</button>
+    </div>
+    <div class="control-row">
+      <button id="bg-move-btn" onclick="bgToggleMove()" style="flex:1;">✋ 敷地図を動かす: OFF</button>
+    </div>
+    <div class="control-row">
+      <span>回転</span>
+      <input type="range" id="bg-rot" min="-180" max="180" step="0.1" value="0" style="width:110px;">
+      <span id="bg-rot-v">0.0°</span>
+    </div>
+    <div class="control-row">
+      <span>作図エリア</span>
+      <select id="canvas-size" onchange="setCanvasSize(this.value)">
+        <option value="1600x1200">標準 (約30×22m)</option>
+        <option value="2400x1800">広め (約45×34m)</option>
+        <option value="3200x2400">最大 (約60×45m)</option>
+      </select>
+    </div>
+    <div class="control-row">
+      <label><input type="checkbox" id="bg-3d" checked> 3Dの地面に敷地図を貼る</label>
+    </div>
+    <div class="help-text" id="bg-info"></div>
   </div>
 
   <!-- 保存・読み込み -->
@@ -339,6 +410,7 @@
 <div id="selection-bar">
   <span id="sel-info" style="font-weight:bold;">選択中</span>
   <button onclick="rotateSelected()">🔄 90°回転</button>
+  <label style="display:flex;align-items:center;gap:3px;font-size:12px;">角度 <input type="number" id="sel-ang" step="1" value="0" style="width:58px;" onchange="setSelAng(this.value)">°</label>
   <button onclick="bringToFront()">⬆️ 前面へ</button>
   <button onclick="sendToBack()">⬇️ 背面へ</button>
   <button onclick="duplicateSelected()">📋 複製</button>
@@ -352,6 +424,7 @@
     <button onclick="v3.rot(-90)">↺ 90°</button>
     <button onclick="v3.rot(90)">↻ 90°</button>
     <button onclick="v3.top()">⬇ 真上</button>
+    <button id="v3-walk-btn" onclick="v3.walk()">🚶 歩く（1人称）</button>
     <select id="v3-wall" onchange="v3.mode(this.value)">
       <option value="auto">壁: 手前を低く</option>
       <option value="high">壁: 全て高く</option>
@@ -369,8 +442,9 @@
     <label>太陽の高度 <input type="range" id="v3-sel" min="-20" max="85" step="1" value="60" oninput="v3.sel(this.value)"><span id="v3-selv"></span></label>
     <label><input type="checkbox" onchange="v3.lamp(this.checked)"> 室内照明</label>
     <label><input type="checkbox" checked onchange="v3.day(this.checked)"> 採光チェック</label>
+    <label id="v3-ghost-l" style="display:none"><input type="checkbox" id="v3-ghost" onchange="v3.ghost(this.checked)"> 家具・窓をすり抜ける (G)</label>
   </div>
-  <div id="v3-stage"><div id="v3-day"></div><div id="v3-help">ドラッグ: 回転 ／ 右ドラッグ・Shift+ドラッグ: 移動 ／ ホイール: 拡大縮小 ／ Esc: 閉じる</div></div>
+  <div id="v3-stage"><div id="v3-pad"><button data-k="pt1">⟲</button><button data-k="pf">▲</button><button data-k="pt2">⟳</button><button data-k="pl">◀</button><button data-k="pb">▼</button><button data-k="pr">▶</button></div><div id="v3-day"></div><div id="v3-help">ドラッグ: 回転 ／ 右ドラッグ・Shift+ドラッグ: 移動 ／ ホイール: 拡大縮小 ／ Esc: 閉じる</div></div>
 </div>
 
 <!-- キャンバス領域 -->
@@ -393,6 +467,8 @@ let strokes = [];
 let selectedId = null;
 let bgImage = null;
 let bgOpacity = 0.4;
+let planRot = 0, rotPivot = { x: 0, y: 0 };   // 間取り全体の回転(度・時計回り)と回転の中心
+let bgSrc = '', bgX = 0, bgY = 0, bgScale = 1, bgRot = 0, bgMove = false, bg3D = true, bgDrag = null, calib = null;
 
 // グリッド設定：1マス = 45cm (0.45m) = 24px
 const CELL_PX = 24;
@@ -408,6 +484,7 @@ let currentStroke = null;
 let dragMode = null;
 let dragStartMouse = { x: 0, y: 0 };
 let dragStartRect = { x: 0, y: 0, w: 0, h: 0 };
+let dragFrame = null;   // リサイズ／回転ドラッグ開始時の、アイテムの中心と角度
 
 function generateId() {
   return 'id_' + Math.random().toString(36).substr(2, 9);
@@ -456,6 +533,14 @@ function addFloor(label, color, gw, gh, gx = 3, gy = 3) {
     rotation: 0
   };
   items.push(item);
+  selectItem(item.id);
+  render();
+}
+
+// 外構（草地・アスファルト・道路・側溝）を追加。他の床の下に敷くため配列の先頭へ入れる
+function addOuter(kind, label, color, gw, gh, gx = 2, gy = 2) {
+  const item = { id: generateId(), category: 'floor', kind: kind, label: label, x: gx * CELL_PX, y: gy * CELL_PX, w: gw * CELL_PX, h: gh * CELL_PX, color: color, rotation: 0 };
+  items.unshift(item);
   selectItem(item.id);
   render();
 }
@@ -555,32 +640,128 @@ function clearStrokes() {
   render();
 }
 
-// 下敷き画像
+// ===== 間取り全体の回転 =====
+function planBBoxCenter() {
+  if (!items.length) return { x: canvas.width / 2, y: canvas.height / 2 };
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  items.forEach(i => { x0 = Math.min(x0, i.x); y0 = Math.min(y0, i.y); x1 = Math.max(x1, i.x + i.w); y1 = Math.max(y1, i.y + i.h); });
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+}
+function syncPlanRot() {
+  document.getElementById('plan-rot').value = planRot;
+  document.getElementById('plan-rot-n').value = Math.round(planRot * 10) / 10;
+}
+function planRotateTo(deg) {
+  if (!isFinite(deg)) return;
+  deg = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (!planRot && deg) rotPivot = planBBoxCenter();   // 回転の中心は、回転を始めた時点の間取りの中心
+  planRot = deg;
+  syncPlanRot(); render();
+}
+function planRotateBy(d) { planRotateTo(planRot + d); }
+function planAlignCompass() {
+  const c = items.find(i => i.subType === 'compass');
+  if (!c) { alert('方位マークが配置されていません。「壁・建具・方位を設置」から方位マークを置いてください。'); return; }
+  planRotateTo(-(c.rotation + (c.ang || 0)));   // 方位マークのN矢印が上を向くように回す
+}
+document.getElementById('plan-rot').addEventListener('input', (e) => planRotateTo(parseFloat(e.target.value)));
+document.getElementById('plan-rot-n').addEventListener('change', (e) => planRotateTo(parseFloat(e.target.value)));
+
+// ===== 敷地図・下敷き画像 =====
+const PX_PER_M = CELL_PX / UNIT_METERS;   // 作図上の1m = 約53px
+const bgEl = (id) => document.getElementById(id);
+function bgCenter() {
+  const a = bgRot * Math.PI / 180, w = bgImage.width * bgScale / 2, h = bgImage.height * bgScale / 2;
+  return { x: bgX + w * Math.cos(a) - h * Math.sin(a), y: bgY + w * Math.sin(a) + h * Math.cos(a) };
+}
+function bgKeepCenter(fn) {            // 画像の中心を動かさずに縮尺・回転を変える
+  const c0 = bgCenter(); fn(); const c1 = bgCenter();
+  bgX += c0.x - c1.x; bgY += c0.y - c1.y;
+}
+function bgInfo(msg) { bgEl('bg-info').textContent = msg; }
+function syncBgUI() {
+  bgEl('bg-rot').value = bgRot;
+  bgEl('bg-rot-v').textContent = bgRot.toFixed(1) + '°';
+  bgEl('bg-move-btn').textContent = '✋ 敷地図を動かす: ' + (bgMove ? 'ON（ドラッグで移動・外構も連動）' : 'OFF');
+  bgInfo(bgImage
+    ? `画像の実寸: 約 ${(bgImage.width * bgScale / PX_PER_M).toFixed(1)} × ${(bgImage.height * bgScale / PX_PER_M).toFixed(1)} m（1画像px = ${(bgScale / PX_PER_M).toFixed(4)} m）`
+    : '※画像を読込後、縮尺(例 1/250)と解像度(dpi)を入れて「縮尺を適用」。解像度が不明なら「2点で実寸合わせ」で、寸法の分かる2点をクリックして実際の距離を入力します。');
+}
+function bgSetImage(img, src) {
+  bgImage = img; bgSrc = src;
+  bgScale = Math.min(canvas.width / img.width, canvas.height / img.height, 1);
+  bgX = bgY = bgRot = 0;
+  syncBgUI(); render();
+}
 document.getElementById('bg-image-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
-    img.onload = () => {
-      bgImage = img;
-      render();
-    };
+    img.onload = () => bgSetImage(img, ev.target.result);
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
   e.target.value = '';
 });
-
-document.getElementById('bg-opacity').addEventListener('input', (e) => {
-  bgOpacity = parseFloat(e.target.value);
-  render();
+document.getElementById('bg-opacity').addEventListener('input', (e) => { bgOpacity = parseFloat(e.target.value); render(); });
+document.getElementById('bg-rot').addEventListener('input', (e) => {
+  if (!bgImage) return;
+  const prev = bgRot;
+  bgKeepCenter(() => { bgRot = parseFloat(e.target.value); });
+  // 外構（草地・アスファルト・道路・側溝）も、敷地図の中心まわりに同じ角度だけ回す
+  const d = bgRot - prev, c = bgCenter(), pc = toPlan(c.x, c.y);
+  items.filter(i => i.kind).forEach(i => {
+    const q = rotAbout(pc.x, pc.y, d * Math.PI / 180, i.x + i.w / 2, i.y + i.h / 2);
+    i.x = q.x - i.w / 2; i.y = q.y - i.h / 2; i.ang = normAng((i.ang || 0) + d);
+  });
+  syncBgUI(); syncSelAng(); render();
 });
-
+document.getElementById('bg-3d').addEventListener('change', (e) => { bg3D = e.target.checked; });
 function clearBgImage() {
-  bgImage = null;
+  bgImage = null; bgSrc = ''; calib = null; bgMove = false; canvas.style.cursor = '';
+  syncBgUI(); render();
+}
+// 縮尺(1/N) と 解像度(dpi) から実寸を計算して適用
+function bgApplyScale() {
+  if (!bgImage) { alert('先に敷地図の画像を読み込んでください。'); return; }
+  const den = parseFloat(bgEl('bg-den').value), dpi = parseFloat(bgEl('bg-dpi').value);
+  if (!(den > 0 && dpi > 0)) return;
+  bgKeepCenter(() => { bgScale = (25.4 / dpi) * den / 1000 * PX_PER_M; });
+  syncBgUI(); render();
+}
+// 画像上の2点をクリック → 実距離(m)を入力して縮尺を合わせる
+function bgCalib() {
+  if (!bgImage) { alert('先に敷地図の画像を読み込んでください。'); return; }
+  bgMove = false; calib = { pts: [] }; canvas.style.cursor = 'crosshair';
+  bgInfo('📏 寸法の分かる辺の両端を、画像上で2点クリックしてください (1/2)　Escでキャンセル');
   render();
 }
+function bgToggleMove() {
+  if (!bgImage) { alert('先に敷地図の画像を読み込んでください。'); return; }
+  bgMove = !bgMove; calib = null; canvas.style.cursor = bgMove ? 'move' : '';
+  syncBgUI(); render();
+}
+function setCanvasSize(v) {
+  const [w, h] = v.split('x').map(Number);
+  canvas.width = w; canvas.height = h;
+  render();
+}
+function drawCalib() {
+  if (!calib || !calib.pts.length) return;
+  ctx.save();
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5;
+  calib.pts.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x - 9, p.y); ctx.lineTo(p.x + 9, p.y); ctx.moveTo(p.x, p.y - 9); ctx.lineTo(p.x, p.y + 9); ctx.stroke();
+  });
+  ctx.restore();
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && calib) { calib = null; canvas.style.cursor = ''; syncBgUI(); render(); }
+});
+syncBgUI();
 
 // 選択操作
 function selectItem(id) {
@@ -593,6 +774,7 @@ function updateSelectionUI() {
   if (item && !isPenMode) {
     selectionBar.style.display = 'flex';
     document.getElementById('sel-info').textContent = `選択: ${item.label}`;
+    syncSelAng();
   } else {
     selectionBar.style.display = 'none';
   }
@@ -601,52 +783,7 @@ function updateSelectionUI() {
 function rotateSelected() {
   const item = items.find(i => i.id === selectedId);
   if (!item) return;
-
-  if (item.category === 'wall') {
-    const cx = item.x + item.w / 2;
-    const cy = item.y + item.h / 2;
-    const isH = item.subType === 'wall_h';
-    item.subType = isH ? 'wall_v' : 'wall_h';
-    item.label = isH ? '縦壁' : '横壁';
-    const len = isH ? item.w : item.h;
-    const thick = isH ? item.h : item.w;
-    if (isH) {
-      item.w = thick;
-      item.h = len;
-      item.x = snapVal(cx) - thick / 2;
-      item.y = snapVal(cy - len / 2);
-    } else {
-      item.w = len;
-      item.h = thick;
-      item.x = snapVal(cx - len / 2);
-      item.y = snapVal(cy) - thick / 2;
-    }
-  } else if (item.category === 'fixture') {
-    item.rotation = (item.rotation + 90) % 360;
-    if (item.subType !== 'compass' && item.subType !== 'swing_door' && item.subType !== 'entrance_door') {
-      const tmp = item.w;
-      item.w = item.h;
-      item.h = tmp;
-    }
-  } else if (item.category === 'furniture') {
-    item.rotation = (item.rotation + 90) % 360;
-    const cx = item.x + item.w / 2;
-    const cy = item.y + item.h / 2;
-    const tmp = item.w;
-    item.w = item.h;
-    item.h = tmp;
-    item.x = (freeFurn ? cx - item.w / 2 : snapVal(cx - item.w / 2));
-    item.y = (freeFurn ? cy - item.h / 2 : snapVal(cy - item.h / 2));
-  } else {
-    const cx = item.x + item.w / 2;
-    const cy = item.y + item.h / 2;
-    const tmp = item.w;
-    item.w = item.h;
-    item.h = tmp;
-    item.x = snapVal(cx - item.w / 2);
-    item.y = snapVal(cy - item.h / 2);
-  }
-  render();
+  setItemAng(item, (item.ang || 0) + 90);
 }
 
 function bringToFront() {
@@ -699,8 +836,9 @@ function snapVal(val, step = CELL_PX / 2) {
 }
 
 // ハンドル判定
-function getHandleAt(item, mx, my) {
+function getHandleAt(item, mx, my) {   // mx,my はアイテムの回転前の座標系
   const r = 8;
+  if (Math.hypot(mx - (item.x + item.w / 2), my - (item.y - 22)) <= 9) return 'rotate';
   if (item.category === 'wall') {
     if (item.subType === 'wall_h') {
       const cy = item.y + item.h / 2;
@@ -736,8 +874,24 @@ canvas.addEventListener('mousedown', (e) => {
     commitInlineEdit();
   }
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;   // 画面座標
+  const { x: mx, y: my } = toPlan(sx, sy);                       // 間取り座標（全体回転を逆変換）
+
+  if (calib) {
+    calib.pts.push({ x: sx, y: sy });
+    if (calib.pts.length === 2) {
+      const [p, q] = calib.pts, d = Math.hypot(q.x - p.x, q.y - p.y);
+      const v = parseFloat(prompt('2点間の実際の距離(m)を入力してください', ''));
+      if (v > 0 && d > 0) {
+        const f = v * PX_PER_M / d;          // 1点目を基準に拡大縮小
+        bgScale *= f; bgX = p.x + (bgX - p.x) * f; bgY = p.y + (bgY - p.y) * f;
+      }
+      calib = null; canvas.style.cursor = ''; syncBgUI();
+    } else bgInfo('2点目をクリックしてください (2/2)');
+    render();
+    return;
+  }
+  if (bgMove && bgImage) { bgDrag = { mx: sx, my: sy, x0: bgX, y0: bgY, outer: items.filter(i => i.kind).map(i => ({ i, x: i.x, y: i.y })) }; return; }
 
   if (isPenMode) {
     isDrawingStroke = true;
@@ -753,11 +907,13 @@ canvas.addEventListener('mousedown', (e) => {
   if (selectedId) {
     const selItem = items.find(i => i.id === selectedId);
     if (selItem) {
-      const handle = getHandleAt(selItem, mx, my);
+      const lp = localPt(selItem, mx, my);
+      const handle = getHandleAt(selItem, lp.x, lp.y);
       if (handle) {
         dragMode = handle;
         dragStartMouse = { x: mx, y: my };
         dragStartRect = { x: selItem.x, y: selItem.y, w: selItem.w, h: selItem.h };
+        dragFrame = { cx: selItem.x + selItem.w / 2, cy: selItem.y + selItem.h / 2, ang: selItem.ang || 0 };
         return;
       }
     }
@@ -771,7 +927,8 @@ canvas.addEventListener('mousedown', (e) => {
       const it = items[i];
       if (it.category !== cat) continue;
       const pad = it.category === 'wall' ? 5 : 0;
-      if (mx >= it.x - pad && mx <= it.x + it.w + pad && my >= it.y - pad && my <= it.y + it.h + pad) {
+      const lp = localPt(it, mx, my);
+      if (lp.x >= it.x - pad && lp.x <= it.x + it.w + pad && lp.y >= it.y - pad && lp.y <= it.y + it.h + pad) {
         hit = it;
         break;
       }
@@ -793,8 +950,12 @@ canvas.addEventListener('mousedown', (e) => {
 
 canvas.addEventListener('mousemove', (e) => {
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;   // 画面座標
+  const { x: mx, y: my } = toPlan(sx, sy);                       // 間取り座標（全体回転を逆変換）
+
+  if (bgDrag) { bgX = bgDrag.x0 + sx - bgDrag.mx; bgY = bgDrag.y0 + sy - bgDrag.my;
+    const p0 = toPlan(bgDrag.mx, bgDrag.my), p1 = toPlan(sx, sy);   // 画面上の移動量を間取り座標に直して外構へ反映
+    bgDrag.outer.forEach(o => { o.i.x = o.x + p1.x - p0.x; o.i.y = o.y + p1.y - p0.y; }); render(); return; }
 
   if (isPenMode && isDrawingStroke && currentStroke) {
     currentStroke.points.push({ x: mx, y: my });
@@ -806,14 +967,27 @@ canvas.addEventListener('mousemove', (e) => {
   const item = items.find(i => i.id === selectedId);
   if (!item) return;
 
-  const dx = mx - dragStartMouse.x;
-  const dy = my - dragStartMouse.y;
+  if (dragMode === 'rotate') {      // 回転ハンドルのドラッグ（Shiftで15°刻み、90°の近くは吸着）
+    let a = Math.atan2(my - (item.y + item.h / 2), mx - (item.x + item.w / 2)) * 180 / Math.PI + 90;
+    a = normAng(a);
+    if (e.shiftKey) a = Math.round(a / 15) * 15;
+    else { const k = Math.round(a / 90) * 90; if (Math.abs(a - k) < 3) a = k; }
+    item.ang = normAng(a); syncSelAng(); render();
+    return;
+  }
+  let dx = mx - dragStartMouse.x;
+  let dy = my - dragStartMouse.y;
+  if (dragFrame && dragFrame.ang && dragMode !== 'move') {     // 回転中のアイテムは、回転前の座標系でのドラッグ量にする
+    const q = rotAbout(dragFrame.cx, dragFrame.cy, -dragFrame.ang * Math.PI / 180, mx, my);
+    const q0 = rotAbout(dragFrame.cx, dragFrame.cy, -dragFrame.ang * Math.PI / 180, dragStartMouse.x, dragStartMouse.y);
+    dx = q.x - q0.x; dy = q.y - q0.y;
+  }
   const free = item.category === 'furniture' && freeFurn;
   const sv = (v) => free ? v : snapVal(v);
   const minSize = free ? 8 : CELL_PX;
 
   if (dragMode === 'move') {
-    if (item.category === 'wall') {
+    if (item.category === 'wall' && !item.ang) {
       if (item.subType === 'wall_h') {
         item.x = Math.max(0, sv(dragStartRect.x + dx));
         item.y = Math.max(0, sv(dragStartRect.y + item.h / 2 + dy) - item.h / 2);
@@ -861,10 +1035,18 @@ canvas.addEventListener('mousemove', (e) => {
     if (newH >= minSize) { item.h = newH; }
   }
 
+  if (item.ang && dragMode !== 'move' && dragFrame) {   // 回転中のリサイズ：反対側の点が動かないよう位置を補正
+    const A = anchorOf(dragMode, dragStartRect), A2 = anchorOf(dragMode, item);
+    const T0 = rotAbout(dragFrame.cx, dragFrame.cy, dragFrame.ang * Math.PI / 180, A.x, A.y);
+    const T1 = rotAbout(item.x + item.w / 2, item.y + item.h / 2, item.ang * Math.PI / 180, A2.x, A2.y);
+    item.x += T0.x - T1.x; item.y += T0.y - T1.y;
+  }
+
   render();
 });
 
 window.addEventListener('mouseup', () => {
+  bgDrag = null;
   if (isDrawingStroke) {
     isDrawingStroke = false;
     currentStroke = null;
@@ -877,13 +1059,14 @@ window.addEventListener('mouseup', () => {
 canvas.addEventListener('dblclick', (e) => {
   if (isPenMode) return;
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;   // 画面座標
+  const { x: mx, y: my } = toPlan(sx, sy);                       // 間取り座標（全体回転を逆変換）
 
-  const editable = [...items].reverse().find(it =>
-    (it.category === 'floor' || it.category === 'furniture') &&
-    mx >= it.x && mx <= it.x + it.w && my >= it.y && my <= it.y + it.h
-  );
+  const editable = [...items].reverse().find(it => {
+    if (it.category !== 'floor' && it.category !== 'furniture') return false;
+    const lp = localPt(it, mx, my);
+    return lp.x >= it.x && lp.x <= it.x + it.w && lp.y >= it.y && lp.y <= it.y + it.h;
+  });
   if (editable) {
     selectItem(editable.id);
     openInlineEditor(editable);
@@ -893,8 +1076,9 @@ canvas.addEventListener('dblclick', (e) => {
 function openInlineEditor(item) {
   inlineEditor.style.display = 'block';
   inlineEditor.value = item.label;
-  inlineEditor.style.left = (item.x + item.w / 2 - 60) + 'px';
-  inlineEditor.style.top = (item.y + item.h / 2 - 16) + 'px';
+  const sc = toScreen(item.x + item.w / 2, item.y + item.h / 2);
+  inlineEditor.style.left = (sc.x - 60) + 'px';
+  inlineEditor.style.top = (sc.y - 16) + 'px';
   inlineEditor.style.width = '120px';
   inlineEditor.dataset.itemId = item.id;
   inlineEditor.focus();
@@ -932,13 +1116,22 @@ function render(isExport = false) {
   if (bgImage) {
     ctx.save();
     ctx.globalAlpha = bgOpacity;
-    const scale = Math.min(canvas.width / bgImage.width, canvas.height / bgImage.height, 1);
-    ctx.drawImage(bgImage, 0, 0, bgImage.width * scale, bgImage.height * scale);
+    ctx.translate(bgX, bgY);
+    ctx.rotate(bgRot * Math.PI / 180);
+    ctx.scale(bgScale, bgScale);
+    ctx.drawImage(bgImage, 0, 0);
     ctx.restore();
   }
 
+  ctx.save();   // ここから間取り（敷地図は回転させない）
+  if (planRot) {
+    ctx.translate(rotPivot.x, rotPivot.y);
+    ctx.rotate(planRot * Math.PI / 180);
+    ctx.translate(-rotPivot.x, -rotPivot.y);
+  }
+
   // 1. 床を描画（グリッドの下に敷くと方眼が見やすい）
-  items.filter(i => i.category === 'floor').forEach(drawFloor);
+  items.filter(i => i.category === 'floor').forEach(withAng(drawFloor));
 
   // 2. 方眼グリッド（1マス = 45cm）
   drawGrid();
@@ -947,11 +1140,11 @@ function render(isExport = false) {
   items.filter(i => i.category === 'floor').forEach(drawFloorText);
 
   // 4. 家具（手書き風アイコン）
-  items.filter(i => i.category === 'furniture').forEach(drawSketchyFurniture);
+  items.filter(i => i.category === 'furniture').forEach(withAng(drawSketchyFurniture));
 
   // 5. 壁・建具
-  items.filter(i => i.category === 'wall').forEach(drawWall);
-  items.filter(i => i.category === 'fixture').forEach(drawFixture);
+  items.filter(i => i.category === 'wall').forEach(withAng(drawWall));
+  items.filter(i => i.category === 'fixture').forEach(withAng(drawFixture));
 
   // 6. 動線矢印
   strokes.forEach(drawStroke);
@@ -959,45 +1152,80 @@ function render(isExport = false) {
   // 7. 選択枠
   if (!isExport && selectedId) {
     const sel = items.find(i => i.id === selectedId);
-    if (sel) drawSelection(sel);
+    if (sel) withAng(drawSelection)(sel);
   }
+  ctx.restore();
+  drawLegend();
+  drawCalib();
+}
+
+// ---- アイテムの自由回転：中心まわりの角度 ang(度・時計回り)。x,y,w,h は回転前の矩形のまま ----
+function rotAbout(cx, cy, a, x, y) {
+  const c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy;
+  return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c };
+}
+function localPt(it, x, y) {   // 間取り座標 → アイテム自身の回転前の座標
+  const a = it.ang || 0;
+  return a ? rotAbout(it.x + it.w / 2, it.y + it.h / 2, -a * Math.PI / 180, x, y) : { x, y };
+}
+function withAng(fn) {
+  return (it) => {
+    if (!it.ang) { fn(it); return; }
+    const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(it.ang * Math.PI / 180); ctx.translate(-cx, -cy);
+    fn(it);
+    ctx.restore();
+  };
+}
+function anchorOf(mode, r) {   // リサイズ中に動かさない側の点
+  return ({
+    'resize-se': { x: r.x, y: r.y }, 'resize-nw': { x: r.x + r.w, y: r.y + r.h },
+    'resize-ne': { x: r.x, y: r.y + r.h }, 'resize-sw': { x: r.x + r.w, y: r.y },
+    'wall-e': { x: r.x, y: r.y + r.h / 2 }, 'wall-w': { x: r.x + r.w, y: r.y + r.h / 2 },
+    'wall-s': { x: r.x + r.w / 2, y: r.y }, 'wall-n': { x: r.x + r.w / 2, y: r.y + r.h }
+  })[mode];
+}
+function normAng(a) { return ((a + 180) % 360 + 360) % 360 - 180; }
+function setItemAng(item, a) { item.ang = normAng(a); syncSelAng(); render(); }
+function syncSelAng() {
+  const it = items.find(i => i.id === selectedId), el = document.getElementById('sel-ang');
+  if (el) el.value = it ? Math.round((it.ang || 0) * 10) / 10 : 0;
+}
+function setSelAng(v) {
+  const it = items.find(i => i.id === selectedId);
+  if (it) setItemAng(it, parseFloat(v) || 0);
+}
+
+// 画面座標 ⇄ 間取り座標（間取り全体の回転を考慮。敷地図の画像は回転しない）
+function toPlan(x, y) {
+  if (!planRot) return { x, y };
+  const a = planRot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - rotPivot.x, dy = y - rotPivot.y;
+  return { x: rotPivot.x + dx * c + dy * s, y: rotPivot.y - dx * s + dy * c };
+}
+function toScreen(x, y) {
+  if (!planRot) return { x, y };
+  const a = planRot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - rotPivot.x, dy = y - rotPivot.y;
+  return { x: rotPivot.x + dx * c - dy * s, y: rotPivot.y + dx * s + dy * c };
 }
 
 function drawGrid() {
   ctx.save();
-  // 1マス = 45cm (24px)
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= canvas.width; x += CELL_PX) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= canvas.height; y += CELL_PX) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-  }
+  // 回転しても画面全体に方眼が届くよう、範囲を広げる（2マスの倍数なので線の位置は変わらない）
+  const pad = planRot ? Math.ceil(Math.max(canvas.width, canvas.height) / (CELL_PX * 2)) * CELL_PX * 2 : 0;
+  const gx0 = -pad, gx1 = canvas.width + pad, gy0 = -pad, gy1 = canvas.height + pad;
+  const lines = (step, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    for (let x = gx0; x <= gx1; x += step) { ctx.beginPath(); ctx.moveTo(x, gy0); ctx.lineTo(x, gy1); ctx.stroke(); }
+    for (let y = gy0; y <= gy1; y += step) { ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(gx1, y); ctx.stroke(); }
+  };
+  lines(CELL_PX, 'rgba(148, 163, 184, 0.38)');                 // 1マス = 45cm (24px)
+  lines(CELL_PX * 2, 'rgba(100, 116, 139, 0.45)');             // 2マスごと（90cm = 半間目安）
+  ctx.restore();
+}
 
-  // 2マスごと（90cm = 半間目安）のやや濃い線
-  ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= canvas.width; x += CELL_PX * 2) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= canvas.height; y += CELL_PX * 2) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-  }
-
-  // スケール凡例
+function drawLegend() {
+  ctx.save();
   ctx.fillStyle = '#475569';
   ctx.font = '12px sans-serif';
   ctx.fillText('1マス = 45cm (0.45m) / 太線 = 90cm (2マス)', 16, canvas.height - 16);
@@ -1007,8 +1235,9 @@ function drawGrid() {
 function drawFloor(f) {
   ctx.save();
   ctx.fillStyle = f.color;
-  ctx.globalAlpha = 0.78;
+  ctx.globalAlpha = f.kind ? 1 : 0.78;
   ctx.fillRect(f.x, f.y, f.w, f.h);
+  if (f.kind) drawOuter(f);
   // 枠線は付けず、ごく薄い区切り線のみ
   ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
   ctx.lineWidth = 1;
@@ -1016,7 +1245,53 @@ function drawFloor(f) {
   ctx.restore();
 }
 
+function drawOuter(f) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
+  ctx.fillStyle = { grass: '#b9e0a5', asphalt: '#8b95a3', road: '#7d8794', gutter: '#c3c9cf' }[f.kind];
+  ctx.fillRect(f.x, f.y, f.w, f.h);
+  const seed = f.x * 7 + f.y * 13 + f.w, lenX = f.w >= f.h;
+  if (f.kind === 'grass') {
+    const n = Math.min(500, Math.floor(f.w * f.h / 90));
+    for (let i = 0; i < n; i++) {
+      const x = f.x + pseudoRand(seed + i * 3) * f.w, y = f.y + pseudoRand(seed + i * 3 + 1) * f.h, r = pseudoRand(seed + i * 3 + 2);
+      if (r < 0.12) { ctx.fillStyle = 'rgba(160,130,80,0.45)'; ctx.fillRect(x, y, 3, 2); }
+      else { ctx.strokeStyle = r < 0.55 ? '#5f9e45' : '#86bd5c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r - 0.5) * 6, y - 4 - r * 3); ctx.stroke(); }
+    }
+  } else if (f.kind === 'asphalt' || f.kind === 'road') {
+    const n = Math.min(500, Math.floor(f.w * f.h / 60));
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.16)';
+      ctx.fillRect(f.x + pseudoRand(seed + i * 2) * f.w, f.y + pseudoRand(seed + i * 2 + 1) * f.h, 1.5, 1.5);
+    }
+    if (f.kind === 'road') {
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5;
+      const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+      if (lenX) { line(f.x, f.y + 5, f.x + f.w, f.y + 5); line(f.x, f.y + f.h - 5, f.x + f.w, f.y + f.h - 5); ctx.setLineDash([10, 8]); ctx.lineWidth = 2; line(f.x, f.y + f.h / 2, f.x + f.w, f.y + f.h / 2); }
+      else { line(f.x + 5, f.y, f.x + 5, f.y + f.h); line(f.x + f.w - 5, f.y, f.x + f.w - 5, f.y + f.h); ctx.setLineDash([10, 8]); ctx.lineWidth = 2; line(f.x + f.w / 2, f.y, f.x + f.w / 2, f.y + f.h); }
+      ctx.setLineDash([]);
+    }
+  } else {
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+    if (lenX) for (let x = f.x + 3; x < f.x + f.w; x += 5) { ctx.beginPath(); ctx.moveTo(x, f.y + 3); ctx.lineTo(x, f.y + f.h - 3); ctx.stroke(); }
+    else for (let y = f.y + 3; y < f.y + f.h; y += 5) { ctx.beginPath(); ctx.moveTo(f.x + 3, y); ctx.lineTo(f.x + f.w - 3, y); ctx.stroke(); }
+    ctx.strokeRect(f.x + 1.5, f.y + 1.5, f.w - 3, f.h - 3);
+  }
+  ctx.restore();
+}
+
+function outerText(f) {
+  ctx.save();
+  const wm = (f.w / CELL_PX) * UNIT_METERS, hm = (f.h / CELL_PX) * UNIT_METERS, cx = f.x + f.w / 2, cy = f.y + f.h / 2, big = f.h >= 34;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 12px sans-serif';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.fillStyle = '#0f172a';
+  ctx.strokeText(f.label, cx, big ? cy - 7 : cy); ctx.fillText(f.label, cx, big ? cy - 7 : cy);
+  if (big) { ctx.font = '10px sans-serif'; const t = `${wm.toFixed(1)}m × ${hm.toFixed(1)}m`; ctx.strokeText(t, cx, cy + 8); ctx.fillText(t, cx, cy + 8); }
+  ctx.restore();
+}
+
 function drawFloorText(f) {
+  if (f.kind) { outerText(f); return; }
   ctx.save();
   const widthM = (f.w / CELL_PX) * UNIT_METERS;
   const heightM = (f.h / CELL_PX) * UNIT_METERS;
@@ -1261,6 +1536,55 @@ function drawSketchyFurniture(f) {
     sketchLine(0, h * 0.2, w, h * 0.2, 201);
     const n = Math.max(2, Math.round(w / 16));
     for (let i = 0; i < n; i++) sketchRect(w * 0.05 + i * (w * 0.9 / n) + 1, h * 0.3, w * 0.9 / n - 2, h * 0.55, i % 2 ? '#e7e5e4' : '#d1fae5', 210 + i);
+  } else if (f.subType === 'low_cupboard') {
+    // ロー食器棚（天板＋手前に扉の割り付け）
+    sketchRect(0, 0, w, h, '#fef9ef', 220);
+    sketchLine(0, h * 0.8, w, h * 0.8, 221);
+    const n = Math.max(2, Math.round(w / 12));
+    for (let i = 1; i < n; i++) sketchLine(w * i / n, h * 0.8, w * i / n, h, 222 + i);
+    sketchEllipse(w * 0.15, h * 0.4, 4, 4, '#ffffff', 240);
+    sketchEllipse(w * 0.15, h * 0.4, 2, 2, '#e5e7eb', 241);
+  } else if (f.subType === 'low_range') {
+    // ロー収納棚（天板に電子レンジとトースター）
+    sketchRect(0, 0, w, h, '#f8fafc', 250);
+    sketchRect(w * 0.1, h * 0.18, w * 0.38, h * 0.62, '#e5e7eb', 251);
+    sketchRect(w * 0.14, h * 0.3, w * 0.22, h * 0.38, '#cbd5e1', 252);
+    sketchRect(w * 0.62, h * 0.3, w * 0.24, h * 0.42, '#fde68a', 253);
+    sketchLine(w * 0.66, h * 0.46, w * 0.82, h * 0.46, 254);
+  } else if (f.subType === 'pegboard') {
+    // 有孔ボード＋ザック（壁側の板、手前にザック）
+    sketchRect(0, 0, w, Math.min(5, h * 0.25), '#d6b98c', 260);
+    for (let x = 4; x < w - 2; x += 6) sketchEllipse(x, Math.min(5, h * 0.25) / 2, 0.8, 0.8, '#5a4a36', 261 + x);
+    sketchRect(w * 0.34, h * 0.3, w * 0.32, h * 0.62, '#fdba74', 262);
+    sketchRect(w * 0.4, h * 0.55, w * 0.2, h * 0.28, '#475569', 263);
+  } else if (f.subType === 'person' || f.subType === 'person_sit') {
+    // 人（上から見た図：肩・頭・顔の向き。前＝下）
+    const sit = f.subType === 'person_sit', by = sit ? h * 0.3 : h * 0.5, hr = Math.min(w, h) * 0.22;
+    if (sit) sketchRect(w * 0.22, h * 0.52, w * 0.56, h * 0.4, '#93a8c4', 280);
+    sketchEllipse(w / 2, by, w * 0.46, Math.min(h * 0.3, 11), '#93c5fd', 281);
+    sketchEllipse(w / 2, by, hr, hr, '#fcd9b6', 282);
+    sketchLine(w / 2, by + hr, w / 2, by + hr + 3, 283);
+  } else if (f.subType === 'car') {
+    // 車（上から見た図。前＝右）
+    sketchRect(0, 0, w, h, '#dbeafe', 300);
+    sketchRect(w * 0.27, h * 0.12, w * 0.4, h * 0.76, '#93c5fd', 301);
+    sketchRect(w * 0.67, h * 0.16, w * 0.07, h * 0.68, '#e0f2fe', 302);
+    sketchRect(w * 0.2, h * 0.16, w * 0.07, h * 0.68, '#e0f2fe', 303);
+    [[0.14, -1.5], [0.7, -1.5], [0.14, h - 2.5], [0.7, h - 2.5]].forEach(([x, y], i) => sketchRect(w * x, y, w * 0.14, 4, '#1f2937', 304 + i));
+    sketchRect(w * 0.95, h * 0.1, w * 0.05, h * 0.18, '#fde68a', 308);
+    sketchRect(w * 0.95, h * 0.72, w * 0.05, h * 0.18, '#fde68a', 309);
+  } else if (f.subType === 'vinyl_house') {
+    // ビニールハウス（上から見た図：アーチパイプ・畝・作物）
+    sketchRect(0, 0, w, h, '#ecfdf5', 320);
+    sketchRect(w * 0.03, h * 0.16, w * 0.94, h * 0.22, '#d6b98c', 321);
+    sketchRect(w * 0.03, h * 0.62, w * 0.94, h * 0.22, '#d6b98c', 322);
+    const n = Math.max(2, Math.round(w / 27));
+    for (let i = 0; i <= n; i++) sketchLine(w * i / n, 0, w * i / n, h, 330 + i);
+    const k = Math.max(3, Math.floor(w / 16));
+    for (let i = 0; i < k; i++) {
+      sketchEllipse(w * (i + 0.5) / k, h * 0.27, 3, 3, '#86efac', 360 + i);
+      sketchEllipse(w * (i + 0.5) / k, h * 0.73, 3, 3, '#86efac', 400 + i);
+    }
   } else {
     sketchRect(0, 0, w, h, '#ffffff', 110);
   }
@@ -1272,7 +1596,7 @@ function drawSketchyFurniture(f) {
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  if (f.subType !== 'pendant') ctx.fillText(f.label, 0, 0);
+  if (f.subType !== 'pendant' && !/^person/.test(f.subType)) ctx.fillText(f.label, 0, 0);
 
   ctx.restore();
 }
@@ -1479,6 +1803,15 @@ function drawSelection(sel) {
       ctx.strokeRect(c.x - 4.5, c.y - 4.5, 9, 9);
     });
   }
+  // 回転ハンドル（上の○）
+  const hx = sel.x + sel.w / 2;
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(hx, sel.y - 2); ctx.lineTo(hx, sel.y - 17); ctx.stroke();
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(hx, sel.y - 22, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(hx, sel.y - 22, 3, Math.PI * 0.2, Math.PI * 1.6); ctx.stroke();
   ctx.restore();
 }
 
@@ -1487,7 +1820,10 @@ function exportJSON() {
   const data = {
     tatamiArea,
     items,
-    strokes
+    strokes,
+    canvas: { w: canvas.width, h: canvas.height },
+    planRot: planRot, rotPivot: rotPivot,
+    bg: bgImage ? { src: bgSrc, x: bgX, y: bgY, scale: bgScale, rot: bgRot } : null
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1512,6 +1848,13 @@ document.getElementById('json-input').addEventListener('change', (e) => {
       }
       items = data.items || [];
       strokes = data.strokes || [];
+      if (data.canvas) { canvas.width = data.canvas.w; canvas.height = data.canvas.h; bgEl('canvas-size').value = data.canvas.w + 'x' + data.canvas.h; }
+      if (data.bg && data.bg.src) {
+        const img = new Image();
+        img.onload = () => { bgImage = img; bgSrc = data.bg.src; bgX = data.bg.x; bgY = data.bg.y; bgScale = data.bg.scale; bgRot = data.bg.rot; syncBgUI(); render(); };
+        img.src = data.bg.src;
+      }
+      planRot = data.planRot || 0; rotPivot = data.rotPivot || { x: 0, y: 0 }; syncPlanRot();
       selectedId = null;
       updateSelectionUI();
       render();
@@ -1542,9 +1885,11 @@ initSample();
 const S = UNIT_METERS / CELL_PX;
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
 const ov = document.getElementById('v3-ov'), st = document.getElementById('v3-stage');
-let ren, scene, cam, grp, sun, tgt, m, wr = [], segs = [], ctr = {x:0,z:0}, ext = 6;
+let ren, scene, cam, grp, sun, tgt, m, wr = [], segs = [], ctr = {x:0,z:0}, ctrP = {x:0,z:0}, envG, ext = 6;
 let az = 45, el = 35, zoom = 1, wmode = 'auto', running = false;
-let WH = 2.4, roofType = 'none', roofTrans = true, lampsOn = false, sunAz = 210, sunEl = 60, northRot = 0, extras = null, lights = [], lampMats = [], bnd = null, hemi;
+let furnG = null;
+let walkMode = false, ghost = false, pcam, wk = { x: 0, z: 0, yaw: 0, pitch: 0 }, keys = new Set(), colls = [], collsG = [], fcolls = [];
+let WH = 2.4, roofType = 'none', roofTrans = true, lampsOn = false, sunAz = 210, sunEl = 60, extras = null, lights = [], lampMats = [], bnd = null, hemi;
 
 function loadThree(cb, i = 0){
   if (window.THREE) return cb();
@@ -1570,11 +1915,22 @@ const TX = {
       for (let i = 0; i < 2; i++) { x.fillRect(i*256 - 2, 0, 4, 512); x.fillRect(0, i*256 - 2, 512, 4); } }],
   concrete: [1, x => { x.fillStyle = '#aaa9a5'; x.fillRect(0, 0, 512, 512); nz(x, 9000, .07); }],
   carpet: [.5, x => { x.fillStyle = '#bdb1c8'; x.fillRect(0, 0, 512, 512); nz(x, 12000, .1); }],
+  grass: [1, x => { x.fillStyle = '#6f9a45'; x.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 14; i++) { x.fillStyle = `rgba(${150 + Math.random()*30|0},${125 + Math.random()*20|0},80,.35)`; x.beginPath(); x.ellipse(Math.random()*512, Math.random()*512, 20 + Math.random()*40, 12 + Math.random()*25, Math.random()*3, 0, 7); x.fill(); }
+      const cols = ['#4f8a34', '#7fae4a', '#9bc25b', '#5b7f30', '#a6b86a'];
+      for (let i = 0; i < 2500; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 1.5; const a = Math.random()*512, b = Math.random()*512, r = Math.random()*2 - 1; x.beginPath(); x.moveTo(a, b); x.lineTo(a + r*5, b - 5 - Math.random()*7); x.stroke(); } }],
+  asphalt: [1.5, x => { x.fillStyle = '#50545b'; x.fillRect(0, 0, 512, 512); nz(x, 14000, .1);
+      for (let i = 0; i < 900; i++) { x.fillStyle = i % 3 ? 'rgba(150,152,158,.5)' : 'rgba(30,32,36,.5)'; x.fillRect(Math.random()*512, Math.random()*512, 2 + Math.random()*2, 2 + Math.random()*2); } }],
+  road: [4, x => { x.fillStyle = '#4b4f55'; x.fillRect(0, 0, 512, 512); nz(x, 14000, .1); x.fillStyle = '#e8e8e4'; x.fillRect(0, 22, 512, 6); x.fillRect(0, 484, 512, 6); x.fillRect(0, 253, 300, 6); }],
+  gutter: [.5, x => { x.fillStyle = '#9ea4aa'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#23262a'; x.fillRect(0, 64, 512, 384);
+      x.fillStyle = '#8b9096'; for (let i = 0; i < 8; i++) x.fillRect(i*64 + 26, 64, 12, 384); nz(x, 5000, .06); }],
   deck: [1, x => { for (let r = 0; r < 8; r++) { x.fillStyle = `hsl(27,${34+Math.random()*6}%,${40+Math.random()*8}%)`; x.fillRect(0, r*64, 512, 62); }
       x.fillStyle = 'rgba(30,15,5,.7)'; for (let r = 0; r < 8; r++) x.fillRect(0, r*64 + 61, 512, 3); nz(x, 4000, .06); }]
 };
 const texCache = {};
+const OUT = ['deck', 'grass', 'asphalt', 'road', 'gutter'];
 function fkind(f){
+  if (f.kind) return f.kind;
   const l = f.label || '';
   if (/畳|和室/.test(l)) return 'tatami';
   if (/洋室|LDK|リビング|ダイニング|寝室|居間|書斎|廊下|ホール|子供/.test(l)) return 'wood';
@@ -1693,12 +2049,106 @@ function furn(f){
     const cnt = Math.max(1, Math.round(W/.35)), cw = (W - .06)/cnt;
     for (let i = 0; i < n; i++) for (let j = 0; j < cnt; j++) if (pseudoRand(i*11 + j*5 + 1) > .2)
       B(bm[Math.floor(pseudoRand(i*3 + j*7)*4)], cw - .03, (th - .04)*(.6 + pseudoRand(i + j*9)*.4), D - .08, -W/2 + .03 + cw*(j + .5), i*th + .025, .01);
+  } else if (t === 'low_cupboard') {
+    const n = Math.max(2, Math.round(W/.5)), dw = (W - .04)/n;
+    B(m.dark, W - .08, .08, D - .06, 0, 0, 0); B(m.woodL, W, .74, D, 0, .08, 0); B(m.wood, W + .02, .03, D + .02, 0, .82, 0);
+    for (let i = 0; i < n; i++) { const x = -W/2 + .02 + dw*(i + .5);
+      B(m.cup, dw - .01, .68, .02, x, .11, D/2 + .005); B(m.dark, .012, .1, .015, x + (i % 2 ? -1 : 1)*(dw/2 - .05), .4, D/2 + .02); }
+    for (let k = 0; k < 3; k++) cy(g, m.white2, .09, .015, -W*.3, .85 + k*.015, 0);
+    [0, 1].forEach(k => cy(g, m.white2, .035, .09, -W*.12 + k*.1, .85, .05));
+  } else if (t === 'low_range') {
+    const H = .85, c = W/3;
+    [-1, 1].forEach(sg => B(m.white, .03, H, D, sg*(W/2 - .015), 0, 0)); B(m.white, W, H, .01, 0, 0, -D/2 + .005);
+    B(m.white, W, .03, D, 0, H, 0); B(m.white, W - .06, .04, D - .02, 0, 0, 0);
+    [-1, 1].forEach(sg => B(m.white, .025, H - .04, D - .02, sg*c/2, .04, 0));
+    [-1, 1].forEach(sg => { B(m.white, c - .06, .02, D - .04, sg*c, .42, 0); B(m.beige, c - .1, .22, D - .1, sg*c, .06, .01); B(sg < 0 ? m.sage : m.woodL, c - .1, .2, D - .1, sg*c, .45, .01); });
+    [-1, 1].forEach(sg => { B(m.cup, c/2 - .02, H - .1, .02, sg*c/4, .05, D/2 + .005); B(m.dark, .012, .1, .015, sg*(c/4 - (c/4 - .04)*(sg)), .4, D/2 + .02); });
+    const mx = -W*.25, mw = Math.min(.5, c*1.3), top = H + .03;
+    B(m.fridge, mw, .3, .38, mx, top, 0); B(m.screen, mw*.62, .22, .005, mx - mw*.12, top + .04, .192); B(m.dark, mw*.18, .22, .005, mx + mw*.34, top + .04, .192);
+    const tx = W*.27; B(m.steel, .3, .19, .22, tx, top, 0); B(m.dark, .22, .005, .03, tx, top + .19, 0); B(m.dark, .03, .04, .02, tx + .17, top + .06, .11);
+  } else if (t === 'pegboard') {
+    const H = 2.0, bz = -D/2 + .015, fd = Math.min(D - .02, .3);
+    const base = texCache.peg || (texCache.peg = mk(x => { x.fillStyle = '#d9c3a0'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#5a4a36';
+      for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.beginPath(); x.arc(16 + i*32, 16 + j*32, 5, 0, 7); x.fill(); } }));
+    const tx = base.clone(); tx.needsUpdate = true; tx.repeat.set(W/.4, H/.4);
+    B(new THREE.MeshStandardMaterial({ color: '#ffffff', map: tx, roughness: .8 }), W, H - .04, .025, 0, .04, bz);
+    B(m.wood, W + .02, .03, .04, 0, H - .03, bz);
+    [-1, 1].forEach(sg => B(m.wood, .05, .04, fd, sg*(W/2 - .1), 0, -D/2 + fd/2));
+    const hook = (x, y) => { const o = cy(g, m.steel, .008, .14, 0, 0, 0); o.rotation.x = Math.PI/2; o.position.set(x, y, bz + .0125 + .07); };
+    [[-.12, 1.5], [.12, 1.5], [-W*.38, 1.2], [W*.38, 1.2], [-W*.38, .8], [W*.38, .8]].forEach(([x, y]) => hook(x, y));
+    const zc = bz + .0125 + .15;
+    B(m.pack, .36, .62, .22, 0, .88, zc); B(m.pack2, .34, .14, .24, 0, 1.42, zc + .005); B(m.pack2, .3, .3, .07, 0, .95, zc + .145);
+    [-1, 1].forEach(sg => B(m.pack2, .07, .32, .15, sg*.215, .9, zc + .01));
+    const rm = cy(g, m.pmat, .075, .4, 0, 0, 0); rm.rotation.z = Math.PI/2; rm.position.set(0, .84, zc + .03);
+    [-1, 1].forEach(sg => B(m.dark, .05, .5, .02, sg*.1, .95, bz + .0125 + .015));
+    B(m.dark, .34, .025, .01, 0, 1.2, zc + .115); B(m.dark, .34, .025, .01, 0, 1.0, zc + .115);
+  } else if (t === 'person' || t === 'person_sit') {
+    const sit = t === 'person_sit', sc = Math.max(.4, Math.min(1.6, Math.min(W/.5, D/(sit ? .75 : .4))));
+    const pg = new THREE.Group(); pg.scale.setScalar(sc); if (sit) pg.position.z = -.12*sc; g.add(pg);
+    const r = pseudoRand(f.x*7 + f.y*3 + 1), pick = a => a[Math.floor(r*a.length) % a.length], MS = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9 });
+    const skin = MS('#f1c9a5'), shirt = MS(pick(['#c0504d', '#4f81bd', '#9bbb59', '#f2b134', '#7f7f9f', '#e07a9a'])), pants = MS(pick(['#33415c', '#4a4e57', '#6b5b45', '#2f4858'])), hair = MS(pick(['#2b2118', '#5a3a22', '#1c1c1c', '#8a6a3a']));
+    const Q = (mat, w, h, d, x, y, z) => bx(pg, mat, w, h, d, x, y, z);
+    const hy = sit ? 1.36 : 1.62;
+    if (!sit) {
+      [-1, 1].forEach(sg => { Q(pants, .15, .82, .17, sg*.1, .06, 0); Q(m.dark, .15, .07, .27, sg*.1, 0, .05); Q(shirt, .09, .5, .12, sg*.255, .9, 0); Q(skin, .08, .1, .1, sg*.255, .82, 0); });
+      Q(shirt, .42, .58, .22, 0, .84, 0);
+    } else {
+      [-1, 1].forEach(sg => { Q(pants, .15, .14, .44, sg*.1, .45, .12); Q(pants, .13, .45, .14, sg*.1, .05, .32); Q(m.dark, .13, .07, .26, sg*.1, 0, .37); Q(shirt, .09, .45, .12, sg*.255, .64, -.02); Q(skin, .08, .09, .1, sg*.255, .56, .03); });
+      Q(shirt, .42, .58, .22, 0, .58, -.02);
+    }
+    Q(skin, .08, .07, .08, 0, hy - .2, 0); Q(skin, .03, .03, .04, 0, hy - .02, .12);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.115, 20, 16), skin); hd.position.set(0, hy, 0); hd.castShadow = true; pg.add(hd);
+    const hr = new THREE.Mesh(new THREE.SphereGeometry(.122, 20, 12, 0, Math.PI*2, 0, Math.PI*.55), hair); hr.position.set(0, hy + .005, -.01); hr.rotation.x = -.15; hr.castShadow = true; pg.add(hr);
+  } else if (t === 'car') {
+    const L = W, Wd = D, pal = ['#e63946', '#2a9d8f', '#f1faee', '#264653', '#f4a261', '#4361ee'];
+    const MS = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .35, metalness: .3 }, o || {}));
+    const cm = MS(pal[Math.floor(pseudoRand(f.x*5 + f.y*11 + 2)*pal.length)]), gl = MS('#1d3557', { roughness: .1, metalness: .5 });
+    const hl = MS('#fff3b0', { emissive: '#ffe27a', emissiveIntensity: .6 }), tl = MS('#e63946', { emissive: '#b91c1c', emissiveIntensity: .4 });
+    B(m.dark, L*.9, .14, Wd*.92, 0, .16, 0); B(cm, L*.97, .42, Wd*.97, 0, .3, 0); B(cm, L*.5, .48, Wd*.88, -L*.04, .72, 0);
+    B(gl, L*.44, .3, Wd*.88 + .02, -L*.04, .82, 0); B(gl, .05, .32, Wd*.76, L*.21 + .005, .82, 0); B(gl, .05, .32, Wd*.76, -L*.29 - .005, .82, 0);
+    [-1, 1].forEach(sg => {
+      B(hl, .05, .1, Wd*.22, L*.485, .5, sg*Wd*.3); B(tl, .05, .1, Wd*.22, -L*.485, .5, sg*Wd*.3);
+      [-1, 1].forEach(sx => { const x = sx*L*.3, z = sg*(Wd/2 - .08);
+        const tr = cy(g, m.dark, .33, .24, 0, 0, 0); tr.rotation.x = Math.PI/2; tr.position.set(x, .33, z);
+        const hb = cy(g, m.steel, .18, .26, 0, 0, 0); hb.rotation.x = Math.PI/2; hb.position.set(x, .33, z); });
+    });
+    B(m.dark, .1, .14, Wd*.98, L*.49, .22, 0); B(m.dark, .1, .14, Wd*.98, -L*.49, .22, 0);
+  } else if (t === 'vinyl_house') {
+    const H = 2.1, seg = 24, n = Math.max(2, Math.round(W/.5) + 1), hw = D/2;
+    const arch = (j, r) => { const a = Math.PI*j/seg; return new THREE.Vector3(0, H*Math.sin(a) + (r || 0), hw*Math.cos(a)); };
+    const pts = []; for (let j = 0; j <= seg; j++) pts.push(arch(j));
+    const rg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, .016, 6, false);   // アーチパイプ
+    for (let i = 0; i < n; i++) { const r = new THREE.Mesh(rg, m.steel); r.position.x = -W/2 + .03 + i*(W - .06)/(n - 1); r.castShadow = true; g.add(r); }
+    [.25, .5, .75].forEach(k => B(m.steel, W - .06, .03, .03, 0, H*Math.sin(Math.PI*k) - .015, hw*Math.cos(Math.PI*k)));   // 横パイプ
+    const fm = new THREE.MeshStandardMaterial({ color: '#f6f9f7', transparent: true, opacity: .78, side: THREE.DoubleSide, roughness: .4, depthWrite: false });
+    const pos = [], idx = [];
+    for (let i = 0; i < 2; i++) for (let j = 0; j <= seg; j++) { const a = Math.PI*j/seg; pos.push((i - .5)*W, H*Math.sin(a), hw*Math.cos(a)); }
+    for (let j = 0; j < seg; j++) idx.push(j, j + 1, seg + 1 + j, j + 1, seg + 2 + j, seg + 1 + j);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setIndex(idx); fg.computeVertexNormals(); g.add(new THREE.Mesh(fg, fm));   // ビニール
+    const sh = new THREE.Shape(); sh.absellipse(0, 0, hw, H, 0, Math.PI, false);
+    [-1, 1].forEach(sg => { const eg = new THREE.ShapeGeometry(sh, 24); eg.rotateY(Math.PI/2); const e = new THREE.Mesh(eg, fm); e.position.x = sg*W/2; g.add(e); });   // 妻面
+    const sm = new THREE.MeshStandardMaterial({ color: '#6b4a2f', roughness: 1 }), pm = new THREE.MeshStandardMaterial({ color: '#5fae4b', roughness: .9 }), tm = new THREE.MeshStandardMaterial({ color: '#e63946', roughness: .6 });
+    B(sm, W, .04, D, 0, 0, 0);
+    [-1, 1].forEach(sg => {     // 畝と作物
+      B(sm, W*.94, .14, D*.3, 0, .04, sg*D*.24);
+      const k = Math.max(2, Math.floor(W/.35));
+      for (let i = 0; i < k; i++) {
+        const px = -W*.47 + (i + .5)*W*.94/k, r = pseudoRand(i*13 + sg*7 + f.x), p = new THREE.Mesh(new THREE.SphereGeometry(.1 + r*.04, 10, 8), pm);
+        p.scale.y = 1.2; p.position.set(px, .3, sg*D*.24); p.castShadow = true; g.add(p);
+        if (r > .6) { const fr = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), tm); fr.position.set(px + .06, .22, sg*D*.24 + .09); g.add(fr); }
+      }
+    });
   } else B(m.wood, W, .5, D, 0, 0, 0);
   return g;
 }
 
 // ---- 建具（窓・戸） ----
 const WIN = { window: [.9, 2], window_fix: [1.7, 2.2], window_floor: [0, 2] }; // [下端, 上端] (m)
+function rotP(cx, cz, a, x, z) { const c = Math.cos(a), s = Math.sin(a); return { x: cx + (x - cx)*c - (z - cz)*s, z: cz + (x - cx)*s + (z - cz)*c }; }
+function rotWrap(g, cx, cz, angDeg) {   // 中心まわりに ang 度（時計回り）回したグループで包む
+  if (!angDeg) return g;
+  const rg = new THREE.Group(); rg.position.set(cx, 0, cz); rg.rotation.y = -angDeg*Math.PI/180; g.position.set(-cx, 0, -cz); rg.add(g); return rg;
+}
 function fixPieces(g, s, Tk){
   const len = s.b - s.a, mid = (s.a + s.b)/2, X = s.ax === 'x', fr = m.frame, d = Tk*.6, W = WIN[s.t];
   const P = (l, h, dp, u, y, v, mat) => X ? bx(g, mat, l, h, dp, u, y, v) : bx(g, mat, dp, h, l, v, y, u);
@@ -1740,20 +2190,31 @@ function buildWall(w, H){
     p = Math.max(p, k.b);
   });
   piece(p, w.L, 0, H);
-  return g;
+  return rotWrap(g, w.Cx, w.Cz, w.ang);
 }
 
 function setWalls(){
   if (!wr.length) return;
-  const ca = Math.cos(az*Math.PI/180), sa = Math.sin(az*Math.PI/180);
+  const ca = Math.cos((az + planRot)*Math.PI/180), sa = Math.sin((az + planRot)*Math.PI/180);
   wr.forEach(w => {
     let H = WH;
     if (wmode === 'low') H = .3;
     else if (wmode === 'auto' && el < 75 && roofType === 'none') {
-      const d = w.isH ? (w.c - ctr.z)*ca : (w.c - ctr.x)*sa, lim = w.isH ? Math.abs(ca) : Math.abs(sa);
+      const an = w.ang*Math.PI/180, n0x = w.isH ? 0 : 1, n0z = w.isH ? 1 : 0, nx = n0x*Math.cos(an) - n0z*Math.sin(an), nz = n0x*Math.sin(an) + n0z*Math.cos(an);
+      const ndc = nx*sa + nz*ca, d = ((w.Cx - ctrP.x)*nx + (w.Cz - ctrP.z)*nz)*ndc, lim = Math.abs(ndc);
       if (lim > .25 && d > ext*.06) H = .3;
     }
+    if (walkMode) H = WH;
     if (H !== w.H) { if (w.g) { grp.remove(w.g); w.g.traverse(disp); } w.g = buildWall(w, H); grp.add(w.g); w.H = H; }
+  });
+}
+
+function buildFurn(){
+  if (furnG) { grp.remove(furnG); furnG.traverse(disp); }
+  furnG = new THREE.Group(); grp.add(furnG);
+  items.filter(i => i.category === 'furniture' && i.subType !== 'pendant').forEach(f => {
+    const g = furn(f); g.position.set((f.x + f.w/2)*S, 0, (f.y + f.h/2)*S); g.rotation.y = -((f.rotation || 0) + (f.ang || 0))*Math.PI/180;
+    furnG.add(g);
   });
 }
 
@@ -1766,33 +2227,54 @@ function build(){
     dark: C('#2a2e35', { roughness: .5 }), steel: C('#c8cdd3', { roughness: .3, metalness: .8 }), fridge: C('#e4e8ec', { roughness: .35, metalness: .4 }),
     screen: C('#0e1522', { roughness: .12, metalness: .6 }), water: C('#8fd3ee', { transparent: true, opacity: .75 }), basin: C('#d6e6f2'),
     glass: C('#bfe4f6', { transparent: true, opacity: .35, roughness: .1, depthWrite: false }), frame: C('#f2f0ea'),
-    door: C('#c49a6c', { roughness: .6 }), panel: C('#e8e2d6'), slab: C('#7d848c'), edoor: C('#3f4a57', { roughness: .5 }), cl: ['#d9d4c7', '#5f6f84', '#2f3640', '#b86f5a', '#e8e1d4', '#8aa08c', '#c9a45c'].map(c => C(c, { roughness: .95 })), olive: C('#6b7a4a'), red: C('#b8392f'), tarp: C('#5d7f93'), lantern: C('#e0b54a'), orange: C('#d9782b'), beige: C('#d9c9a8', { roughness: .95 }), mustard: C('#d9a441', { roughness: .95 }), sage: C('#9db3a0', { roughness: .95 }), wall: [side, side, C('#4b5563'), side, side, side] };
+    door: C('#c49a6c', { roughness: .6 }), panel: C('#e8e2d6'), slab: C('#7d848c'), cup: C('#d8c3a0'), pack: C('#c2541d', { roughness: .9 }), pack2: C('#2f4858', { roughness: .9 }), pmat: C('#9aa6b2', { roughness: .9 }), edoor: C('#3f4a57', { roughness: .5 }), cl: ['#d9d4c7', '#5f6f84', '#2f3640', '#b86f5a', '#e8e1d4', '#8aa08c', '#c9a45c'].map(c => C(c, { roughness: .95 })), olive: C('#6b7a4a'), red: C('#b8392f'), tarp: C('#5d7f93'), lantern: C('#e0b54a'), orange: C('#d9782b'), beige: C('#d9c9a8', { roughness: .95 }), mustard: C('#d9a441', { roughness: .95 }), sage: C('#9db3a0', { roughness: .95 }), wall: [side, side, C('#4b5563'), side, side, side] };
   while (grp.children.length) { const c = grp.children[0]; grp.remove(c); c.traverse(disp); }
+  while (envG.children.length) { const c = envG.children[0]; envG.remove(c); c.traverse(disp); }
   extras = null; wr = []; segs = [];
 
   // 範囲計算
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-  items.forEach(i => { if (i.subType === 'compass') return; x0 = Math.min(x0, i.x); z0 = Math.min(z0, i.y); x1 = Math.max(x1, i.x + i.w); z1 = Math.max(z1, i.y + i.h); });
+  const corners = i => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => { const q = rotAbout(i.x + i.w/2, i.y + i.h/2, (i.ang || 0)*Math.PI/180, i.x + i.w/2 + sx*i.w/2, i.y + i.h/2 + sy*i.h/2); return [q.x, q.y]; });
+  items.forEach(i => { if (i.subType === 'compass') return; corners(i).forEach(([x, y]) => { x0 = Math.min(x0, x); z0 = Math.min(z0, y); x1 = Math.max(x1, x); z1 = Math.max(z1, y); }); });
   if (x0 > x1) { x0 = z0 = 0; x1 = z1 = 500; }
-  ctr = { x: (x0 + x1)/2*S, z: (z0 + z1)/2*S }; ext = Math.max(3, Math.hypot(x1 - x0, z1 - z0)*S/2);
+  ctrP = { x: (x0 + x1)/2*S, z: (z0 + z1)/2*S }; ext = Math.max(3, Math.hypot(x1 - x0, z1 - z0)*S/2);
+  {   // 間取り全体を回転（地面と敷地図は回転しない）。回転の中心は2D側と同じ
+    const th = planRot*Math.PI/180, co = Math.cos(th), si = Math.sin(th), px = rotPivot.x*S, pz = rotPivot.y*S, dx = ctrP.x - px, dz = ctrP.z - pz;
+    ctr = { x: px + dx*co - dz*si, z: pz + dx*si + dz*co };
+    grp.rotation.y = -th; grp.position.set(px - (px*co - pz*si), 0, pz - (px*si + pz*co));
+  }
   tgt.set(ctr.x, .6, ctr.z);
   const ws = items.filter(i => i.category === 'wall');
-  bnd = ws.length ? { x0: Math.min(...ws.map(i => i.x))*S, x1: Math.max(...ws.map(i => i.x + i.w))*S, z0: Math.min(...ws.map(i => i.y))*S, z1: Math.max(...ws.map(i => i.y + i.h))*S } : { x0: x0*S, x1: x1*S, z0: z0*S, z1: z1*S };
-  northRot = (items.find(i => i.subType === 'compass') || {}).rotation || 0;
+  const wp = ws.flatMap(corners);
+  bnd = ws.length ? { x0: Math.min(...wp.map(p => p[0]))*S, x1: Math.max(...wp.map(p => p[0]))*S, z0: Math.min(...wp.map(p => p[1]))*S, z1: Math.max(...wp.map(p => p[1]))*S } : { x0: x0*S, x1: x1*S, z0: z0*S, z1: z1*S };
 
   const gr = new THREE.Mesh(new THREE.PlaneGeometry(ext*8, ext*8), C('#e0e6ec', { roughness: 1 }));
-  gr.rotation.x = -Math.PI/2; gr.position.set(ctr.x, -.1, ctr.z); gr.receiveShadow = true; grp.add(gr);
+  gr.rotation.x = -Math.PI/2; gr.position.set(ctr.x, -.1, ctr.z); gr.receiveShadow = true; envG.add(gr);
+  if (bgImage && bg3D) {
+    const k = Math.min(1, 4096/Math.max(bgImage.width, bgImage.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(bgImage.width*k); cv.height = Math.round(bgImage.height*k); cv.getContext('2d').drawImage(bgImage, 0, 0, cv.width, cv.height);
+    const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 8;
+    const a = bgRot*Math.PI/180, w = bgImage.width*bgScale, h = bgImage.height*bgScale;
+    const site = new THREE.Mesh(new THREE.PlaneGeometry(w*S, h*S), new THREE.MeshStandardMaterial({ map: tx, roughness: 1, transparent: true, opacity: .92 }));
+    site.rotation.x = -Math.PI/2; site.receiveShadow = true;
+    const sg = new THREE.Group(); sg.add(site); sg.rotation.y = -a;
+    sg.position.set((bgX + w/2*Math.cos(a) - h/2*Math.sin(a))*S, -.098, (bgY + w/2*Math.sin(a) + h/2*Math.cos(a))*S); envG.add(sg);
+  }
 
-  // 床
+  // 床・外構
+  const EXTY = { grass: -.02, asphalt: -.05, road: -.05, gutter: -.035 };
   items.filter(i => i.category === 'floor').forEach((f, idx) => {
     const k = fkind(f), [sz, fn] = TX[k], base = texCache[k] || (texCache[k] = mk(fn)), fw = f.w*S, fd = f.h*S;
-    const t = base.clone(); t.needsUpdate = true; t.repeat.set(fw/sz, fd/sz);
-    const top = C('#ffffff', { map: t, roughness: k === 'wood' ? .5 : .85 });
-    const o = bx(grp, [m.slab, m.slab, top, m.slab, m.slab, m.slab], fw, .1, fd, (f.x + f.w/2)*S, -.1 + idx*.002, (f.y + f.h/2)*S);
-    o.castShadow = false;
+    const line = k === 'road' || k === 'gutter', lenX = fw >= fd, t = base.clone(); t.needsUpdate = true;
+    t.repeat.set(line ? (lenX ? fw : fd)/sz : fw/sz, line ? 1 : fd/sz);
+    const topY = (EXTY[k] || 0) + idx*.002, cx = (f.x + f.w/2)*S, cz = (f.y + f.h/2)*S;
+    const top = C('#ffffff', { map: t, roughness: k === 'wood' ? .5 : k === 'gutter' ? .55 : .9 });
+    const o = bx(grp, [m.slab, m.slab, top, m.slab, m.slab, m.slab], fw, topY + .1, fd, cx, -.1, cz);
+    o.castShadow = false; o.rotation.y = -(f.ang || 0)*Math.PI/180;
+    if (line && !lenX) { const uv = o.geometry.attributes.uv; for (let i = 8; i < 12; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v, u); } uv.needsUpdate = true; }
   });
 
-  // 建具の位置情報
+  // 建具の位置情報（回転後の世界座標の線分も持たせ、任意角度の壁ともマッチさせる）
   items.filter(i => i.category === 'fixture' && i.subType !== 'compass').forEach(f => {
     let s;
     if (f.subType === 'swing_door' || f.subType === 'entrance_door') {
@@ -1805,26 +2287,37 @@ function build(){
       const X = f.w >= f.h;
       s = { t: f.subType, ax: X ? 'x' : 'z', a: (X ? f.x : f.y)*S, b: (X ? f.x + f.w : f.y + f.h)*S, c: (X ? f.y + f.h/2 : f.x + f.w/2)*S };
     }
+    s.Cx = (f.x + f.w/2)*S; s.Cz = (f.y + f.h/2)*S; s.ang = f.ang || 0;
+    const an = s.ang*Math.PI/180, X = s.ax === 'x', W = (u, v) => rotP(s.Cx, s.Cz, an, X ? u : v, X ? v : u);
+    s.P1 = W(s.a, s.c); s.P2 = W(s.b, s.c);
+    if (s.hu !== undefined) { s.H = W(s.hu, s.c); const dx = X ? 0 : s.dv, dz = X ? s.dv : 0; s.D = { x: dx*Math.cos(an) - dz*Math.sin(an), z: dx*Math.sin(an) + dz*Math.cos(an) }; }
     segs.push(s);
   });
 
-  // 壁と建具のマッチング
+  // 壁と建具のマッチング（壁ごとの回転前の座標系に直して比べる）
   items.filter(i => i.category === 'wall').forEach(w => {
-    const isH = w.subType === 'wall_h', r = { it: w, isH, st: (isH ? w.x : w.y)*S, L: (isH ? w.w : w.h)*S, c: (isH ? w.y + w.h/2 : w.x + w.w/2)*S, Tk: (isH ? w.h : w.w)*S, cuts: [], H: -1, g: null };
+    const isH = w.subType === 'wall_h', r = { it: w, isH, st: (isH ? w.x : w.y)*S, L: (isH ? w.w : w.h)*S, c: (isH ? w.y + w.h/2 : w.x + w.w/2)*S, Tk: (isH ? w.h : w.w)*S, cuts: [], H: -1, g: null,
+      Cx: (w.x + w.w/2)*S, Cz: (w.y + w.h/2)*S, ang: w.ang || 0 };
+    const aw = -r.ang*Math.PI/180, q = p => rotP(r.Cx, r.Cz, aw, p.x, p.z);
     segs.forEach(s => {
-      if (s.ax !== (isH ? 'x' : 'z') || Math.abs(s.c - r.c) > r.Tk/2 + .12) return;
-      const a = Math.max(s.a, r.st), b = Math.min(s.b, r.st + r.L);
-      if (b - a > .05) { r.cuts.push({ a: a - r.st, b: b - r.st, s }); s.used = true; }
+      const A = q(s.P1), B = q(s.P2), dx = B.x - A.x, dz = B.z - A.z;
+      if (isH ? Math.abs(dz) > .12*Math.abs(dx) : Math.abs(dx) > .12*Math.abs(dz)) return;   // 壁と平行でない
+      const u1 = isH ? A.x : A.z, u2 = isH ? B.x : B.z, cc = isH ? (A.z + B.z)/2 : (A.x + B.x)/2;
+      if (Math.abs(cc - r.c) > r.Tk/2 + .12) return;
+      const a = Math.max(Math.min(u1, u2), r.st), b = Math.min(Math.max(u1, u2), r.st + r.L);
+      if (b - a > .05) {
+        const ls = { t: s.t, ax: isH ? 'x' : 'z', a: Math.min(u1, u2), b: Math.max(u1, u2), c: cc };
+        if (s.H) { const Hq = q(s.H), ca = Math.cos(aw), sa = Math.sin(aw), Dz = s.D.x*sa + s.D.z*ca, Dx = s.D.x*ca - s.D.z*sa; ls.hu = isH ? Hq.x : Hq.z; ls.dv = (isH ? Dz : Dx) >= 0 ? 1 : -1; }
+        r.cuts.push({ a: a - r.st, b: b - r.st, s: ls }); s.used = true;
+      }
     });
     wr.push(r);
   });
-  segs.filter(s => !s.used).forEach(s => fixPieces(grp, s, .1));
+  segs.filter(s => !s.used).forEach(s => { const g2 = new THREE.Group(); fixPieces(g2, s, .1); grp.add(rotWrap(g2, s.Cx, s.Cz, s.ang)); });
   setWalls();
 
   // 家具・方位
-  items.filter(i => i.category === 'furniture' && i.subType !== 'pendant').forEach(f => {
-    const g = furn(f); g.position.set((f.x + f.w/2)*S, 0, (f.y + f.h/2)*S); g.rotation.y = -f.rotation*Math.PI/180; grp.add(g);
-  });
+  buildFurn();
   items.filter(i => i.subType === 'compass').forEach(f => {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 4; x.stroke();
@@ -1832,7 +2325,7 @@ function build(){
     x.fillStyle = '#94a3b8'; x.beginPath(); x.moveTo(64, 114); x.lineTo(80, 70); x.lineTo(48, 70); x.fill();
     x.fillStyle = '#ef4444'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillText('N', 64, 38);
     const o = new THREE.Mesh(new THREE.CircleGeometry(Math.min(f.w, f.h)*S/2, 32), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
-    o.rotation.x = -Math.PI/2; const g = new THREE.Group(); g.add(o); g.position.set((f.x + f.w/2)*S, -.095, (f.y + f.h/2)*S); g.rotation.y = -f.rotation*Math.PI/180; grp.add(g);
+    o.rotation.x = -Math.PI/2; const g = new THREE.Group(); g.add(o); g.position.set((f.x + f.w/2)*S, -.095, (f.y + f.h/2)*S); g.rotation.y = -((f.rotation || 0) + (f.ang || 0))*Math.PI/180; grp.add(g);
   });
 
   sun.target.position.set(ctr.x, 0, ctr.z);
@@ -1866,12 +2359,11 @@ function rebuildExtras(){
     const L = new THREE.PointLight('#ffd9a8', 0, 7, 1.2); L.position.set(cx, ly - .12, cz); extras.add(L); lights.push(L);
   };
   const pend = items.filter(i => i.subType === 'pendant');
-  if (pend.length) pend.slice(0, 12).forEach(f => lamp((f.x + f.w/2)*S, (f.y + f.h/2)*S, Math.max(.1, Math.min(f.w, f.h)*S/2)));
-  else items.filter(i => i.category === 'floor' && fkind(i) !== 'deck').slice(0, 8).forEach(f => lamp((f.x + f.w/2)*S, (f.y + f.h/2)*S, .15));
+  pend.slice(0, 12).forEach(f => lamp((f.x + f.w/2)*S, (f.y + f.h/2)*S, Math.max(.1, Math.min(f.w, f.h)*S/2)));
   applySun();
 }
 function applySun(){
-  const A = (sunAz + northRot)*Math.PI/180, E = sunEl*Math.PI/180, d = ext*3, k = Math.min(1, Math.max(0, sunEl/12));
+  const A = sunAz*Math.PI/180, E = sunEl*Math.PI/180, d = ext*3, k = Math.min(1, Math.max(0, sunEl/12));
   sun.position.set(ctr.x + d*Math.sin(A)*Math.cos(E), Math.max(1, d*Math.sin(E)), ctr.z - d*Math.cos(A)*Math.cos(E));
   sun.intensity = .95*k*(.4 + .6*Math.sin(Math.max(E, 0)));
   hemi.intensity = .14 + ((roofType === 'none' ? .65 : .35) - .14)*k;
@@ -1884,19 +2376,83 @@ function labels(){
 }
 // 採光チェック：窓面積÷床面積、窓の向き（コンパスの向きを北として判定）
 function calcDay(){
-  const rms = items.filter(i => i.category === 'floor' && fkind(i) !== 'deck'), esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const inF = (f, x, z) => x >= f.x*S && x <= (f.x + f.w)*S && z >= f.y*S && z <= (f.y + f.h)*S, res = new Map(rms.map(f => [f, { a: 0, dirs: {} }]));
+  const rms = items.filter(i => i.category === 'floor' && !OUT.includes(fkind(i))), esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const inF = (f, x, z) => { const q = rotP((f.x + f.w/2)*S, (f.y + f.h/2)*S, -(f.ang || 0)*Math.PI/180, x, z); return q.x >= f.x*S && q.x <= (f.x + f.w)*S && q.z >= f.y*S && q.z <= (f.y + f.h)*S; };
+  const res = new Map(rms.map(f => [f, { a: 0, dirs: {} }]));
   segs.filter(s => WIN[s.t]).forEach(s => {
-    const u = (s.a + s.b)/2, P = v => s.ax === 'x' ? [u, s.c + v] : [s.c + v, u], A = P(-.35), B = P(.35);
+    const mx = (s.P1.x + s.P2.x)/2, mz = (s.P1.z + s.P2.z)/2, dx = s.P2.x - s.P1.x, dz = s.P2.z - s.P1.z, len = Math.hypot(dx, dz) || 1, nx = -dz/len, nz = dx/len;
+    const A = [mx - nx*.35, mz - nz*.35], B = [mx + nx*.35, mz + nz*.35];
     const fa = rms.find(f => inF(f, ...A)), fb = rms.find(f => inF(f, ...B)); if (!!fa === !!fb) return;
     const f = fa || fb, o = fa ? B : A, n = fa ? A : B, r = res.get(f);
-    r.a += (s.b - s.a)*(WIN[s.t][1] - WIN[s.t][0]);
-    const b = (((Math.atan2(o[0] - n[0], -(o[1] - n[1]))*180/Math.PI - northRot) % 360) + 360) % 360, nm = ['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45) % 8];
+    r.a += len*(WIN[s.t][1] - WIN[s.t][0]);
+    const b = (((Math.atan2(o[0] - n[0], -(o[1] - n[1]))*180/Math.PI + planRot) % 360) + 360) % 360, nm = ['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45) % 8];
     r.dirs[nm] = (r.dirs[nm] || 0) + 1;
   });
   const rows = rms.map(f => { const r = res.get(f), area = f.w*f.h*S*S, ratio = r.a/area, dr = Object.entries(r.dirs).map(([k, v]) => k + '×' + v).join(' ');
     return `<div><b>${esc(f.label)}</b> 約${(area/tatamiArea).toFixed(1)}畳 ／ ` + (r.a ? `窓${r.a.toFixed(1)}㎡ ／ 採光${(ratio*100).toFixed(0)}% ${ratio >= 1/7 ? '○' : '△'} (${dr})` : '窓なし ✕') + '</div>'; });
   return '<b>採光チェック</b><div style="color:#64748b">窓面積÷床面積。居室は1/7(14%)以上が目安</div>' + (rows.join('') || '床がありません');
+}
+
+// ---- 一人称ウォーク ----
+const HELP_DEF = 'ドラッグ: 回転 ／ 右ドラッグ・Shift+ドラッグ: 移動 ／ ホイール: 拡大縮小 ／ Esc: 閉じる', R_BODY = .22, EYE = 1.5;
+function buildColl(){
+  colls = []; collsG = []; fcolls = [];
+  // 壁：通常は戸の開口だけ通れる。すり抜けモードでは窓の開口も通れる
+  const mk = (list, re) => wr.forEach(w => {
+    const ops = w.cuts.filter(k => re.test(k.s.t)).sort((a, b) => a.a - b.a), an = w.ang*Math.PI/180; let p = 0;
+    const add = (t0, t1) => { if (t1 - t0 <= .01) return;
+      const lx0 = w.isH ? w.st + t0 : w.c - w.Tk/2, lx1 = w.isH ? w.st + t1 : w.c + w.Tk/2, lz0 = w.isH ? w.c - w.Tk/2 : w.st + t0, lz1 = w.isH ? w.c + w.Tk/2 : w.st + t1;
+      const q = rotP(w.Cx, w.Cz, an, (lx0 + lx1)/2, (lz0 + lz1)/2); list.push({ cx: q.x, cz: q.z, hw: (lx1 - lx0)/2, hd: (lz1 - lz0)/2, th: an }); };
+    ops.forEach(k => { add(p, k.a); p = Math.max(p, k.b); }); add(p, w.L);
+  });
+  mk(colls, /door/); mk(collsG, /door|window/);
+  items.filter(i => i.category === 'furniture' && i.subType !== 'pendant' && i.subType !== 'wic' && i.subType !== 'vinyl_house').forEach(f => {
+    const r = (f.rotation % 180) !== 0;
+    fcolls.push({ cx: (f.x + f.w/2)*S, cz: (f.y + f.h/2)*S, hw: (r ? f.h : f.w)*S/2, hd: (r ? f.w : f.h)*S/2, th: ((f.rotation || 0) + (f.ang || 0))*Math.PI/180 });
+  });
+}
+function blocked(x, z, R = R_BODY){
+  if (planRot) { const a = planRot*Math.PI/180, c = Math.cos(a), s = Math.sin(a), px = rotPivot.x*S, pz = rotPivot.y*S, dx = x - px, dz = z - pz; x = px + dx*c + dz*s; z = pz - dx*s + dz*c; }   // 世界座標→間取り座標
+  const hit = o => {
+    const dx = x - o.cx, dz = z - o.cz, co = Math.cos(o.th), si = Math.sin(o.th), lx = dx*co + dz*si, lz = -dx*si + dz*co;
+    const nx = Math.max(-o.hw, Math.min(lx, o.hw)), nz = Math.max(-o.hd, Math.min(lz, o.hd));
+    return (lx - nx)**2 + (lz - nz)**2 < R*R;
+  };
+  return (ghost ? collsG : colls).some(hit) || (!ghost && fcolls.some(hit));
+}
+function walkCam(){
+  pcam.position.set(wk.x, EYE, wk.z);
+  pcam.lookAt(wk.x + Math.sin(wk.yaw)*Math.cos(wk.pitch), EYE + Math.sin(wk.pitch), wk.z - Math.cos(wk.yaw)*Math.cos(wk.pitch));
+}
+function stepWalk(dt){
+  const h = (...ks) => ks.some(k => keys.has(k)) ? 1 : 0;
+  const f = h('KeyW', 'ArrowUp', 'pf') - h('KeyS', 'ArrowDown', 'pb'), r = h('KeyD', 'ArrowRight', 'pr') - h('KeyA', 'ArrowLeft', 'pl'), t = h('KeyE', 'pt2') - h('KeyQ', 'pt1');
+  if (!f && !r && !t) return;
+  wk.yaw += t*1.5*dt;
+  if (f || r) {
+    const sp = (h('ShiftLeft', 'ShiftRight') ? 3.2 : 1.5)*dt/Math.hypot(f, r) , sy = Math.sin(wk.yaw), cy = Math.cos(wk.yaw);
+    const dx = (sy*f + cy*r)*sp, dz = (-cy*f + sy*r)*sp;
+    if (!blocked(wk.x + dx, wk.z)) wk.x += dx;
+    if (!blocked(wk.x, wk.z + dz)) wk.z += dz;
+  }
+  walkCam();
+}
+function setWalk(on){
+  walkMode = on; keys.clear();
+  gid('v3-walk-btn').textContent = on ? '🏠 俯瞰に戻る' : '🚶 歩く（1人称）';
+  gid('v3-pad').style.display = on ? 'grid' : 'none';
+  gid('v3-ghost-l').style.display = on ? 'flex' : 'none';
+  gid('v3-help').textContent = on ? 'W/A/S/D・矢印: 移動 ／ Q/E: 旋回 ／ ドラッグ: 見回す ／ Shift: 走る ／ G: 家具・窓をすり抜け ／ ホイール: 画角 ／ Esc: 俯瞰に戻る' : HELP_DEF;
+  if (on) {
+    buildColl();
+    // 開始位置：俯瞰ビューの画面中央が指している地面（壁・家具に重なる場合は最寄りの空き位置）
+    cam.updateMatrixWorld(); const rc = new THREE.Raycaster(), hit = new THREE.Vector3(); rc.setFromCamera(new THREE.Vector2(0, 0), cam);
+    if (!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) hit.set(tgt.x, 0, tgt.z);
+    wk.x = hit.x; wk.z = hit.z;
+    for (let rr = 0; blocked(wk.x, wk.z) && rr <= 4; rr += .15) for (let k = 0; k < 16; k++) { const x = hit.x + rr*Math.cos(k*Math.PI/8), z = hit.z + rr*Math.sin(k*Math.PI/8); if (!blocked(x, z)) { wk.x = x; wk.z = z; break; } }
+    wk.yaw = -az*Math.PI/180; wk.pitch = 0; pcam.far = ext*20; pcam.updateProjectionMatrix();
+  }
+  wr.forEach(w => w.H = -1); upd(); if (on) walkCam();
 }
 
 // ---- カメラ ----
@@ -1908,9 +2464,15 @@ function upd(){
 }
 function resize(){
   const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
-  ren.setSize(w, h); const v = ext*1.15, asp = w/h; cam.left = -v*asp; cam.right = v*asp; cam.top = v; cam.bottom = -v; upd();
+  ren.setSize(w, h); pcam.aspect = w/h; pcam.updateProjectionMatrix(); const v = ext*1.15, asp = w/h; cam.left = -v*asp; cam.right = v*asp; cam.top = v; cam.bottom = -v; upd();
 }
-function loop(){ if (ov.style.display === 'none') { running = false; return; } running = true; ren.render(scene, cam); requestAnimationFrame(loop); }
+let lastT = 0;
+function loop(){
+  if (ov.style.display === 'none') { running = false; return; }
+  running = true; const n = performance.now(), dt = Math.min(.05, (n - lastT)/1000); lastT = n;
+  if (walkMode) stepWalk(dt);
+  ren.render(scene, walkMode ? pcam : cam); requestAnimationFrame(loop);
+}
 
 function init(){
   if (ren) return;
@@ -1920,8 +2482,14 @@ function init(){
   hemi = new THREE.HemisphereLight('#ffffff', '#9aa3ad', .65); scene.add(hemi);
   sun = new THREE.DirectionalLight('#fff4e0', .85); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004;
   scene.add(sun, sun.target);
-  grp = new THREE.Group(); scene.add(grp); tgt = new THREE.Vector3();
-  cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 1000);
+  grp = new THREE.Group(); scene.add(grp); envG = new THREE.Group(); scene.add(envG); tgt = new THREE.Vector3();
+  cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 1000); pcam = new THREE.PerspectiveCamera(70, 1, .05, 500);
+  document.querySelectorAll('#v3-pad button').forEach(b => {
+    const k = b.dataset.k, on = e => { e.preventDefault(); keys.add(k); }, off = () => keys.delete(k);
+    b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+  });
+  window.addEventListener('keydown', e => { if (!walkMode || ov.style.display !== 'flex') return; keys.add(e.code); if (e.code === 'KeyG') { ghost = !ghost; gid('v3-ghost').checked = ghost; } if (/^Arrow/.test(e.code)) e.preventDefault(); });
+  window.addEventListener('keyup', e => keys.delete(e.code)); window.addEventListener('blur', () => keys.clear());
 
   let ptr = null; const cv = ren.domElement;
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -1929,15 +2497,16 @@ function init(){
   cv.addEventListener('pointerup', () => { ptr = null; cv.style.cursor = 'grab'; });
   cv.addEventListener('pointermove', e => {
     if (!ptr) return; const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y; ptr.x = e.clientX; ptr.y = e.clientY;
+    if (walkMode) { wk.yaw -= dx*.004; wk.pitch = Math.max(-1.2, Math.min(1.2, wk.pitch - dy*.004)); walkCam(); return; }
     if (ptr.pan) {
       const k = (cam.top - cam.bottom)/cam.zoom/st.clientHeight, kk = k/Math.sin(el*Math.PI/180), a = az*Math.PI/180;
       tgt.x += -dx*k*Math.cos(a) - dy*kk*Math.sin(a); tgt.z += dx*k*Math.sin(a) - dy*kk*Math.cos(a);
     } else { az -= dx*.4; el = Math.min(89, Math.max(8, el + dy*.3)); }
     upd();
   });
-  cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(6, Math.max(.3, zoom*(e.deltaY < 0 ? 1.1 : .9))); upd(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (walkMode) { pcam.fov = Math.max(35, Math.min(95, pcam.fov + (e.deltaY > 0 ? 4 : -4))); pcam.updateProjectionMatrix(); return; } zoom = Math.min(6, Math.max(.3, zoom*(e.deltaY < 0 ? 1.1 : .9))); upd(); }, { passive: false });
   window.addEventListener('resize', () => { if (ov.style.display === 'flex') resize(); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.style.display === 'flex') v3.close(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.style.display === 'flex') { if (walkMode) setWalk(false); else v3.close(); } });
 }
 
 window.v3 = {
@@ -1945,10 +2514,12 @@ window.v3 = {
     ov.style.display = 'flex';
     loadThree(() => { try { init(); build(); az = 45; el = 35; zoom = 1; labels(); resize(); if (!running) loop(); } catch (e) { console.error(e); ov.style.display = 'none'; alert('3Dビューの構築でエラーが発生しました: ' + e.message); } });
   },
-  close(){ ov.style.display = 'none'; },
-  reset(){ az = 45; el = 35; zoom = 1; tgt.set(ctr.x, .6, ctr.z); upd(); },
-  top(){ el = 89; upd(); },
-  rot(d){ const to = az + d; (function s(){ const df = to - az; if (Math.abs(df) < .5) { az = to; upd(); return; } az += df*.2; upd(); requestAnimationFrame(s); })(); },
+  close(){ if (walkMode) setWalk(false); ov.style.display = 'none'; },
+  walk(){ setWalk(!walkMode); },
+  ghost(c){ ghost = c; },
+  reset(){ if (walkMode) setWalk(false); az = 45; el = 35; zoom = 1; tgt.set(ctr.x, .6, ctr.z); upd(); },
+  top(){ if (walkMode) setWalk(false); el = 89; upd(); },
+  rot(d){ if (walkMode) setWalk(false); const to = az + d; (function s(){ const df = to - az; if (Math.abs(df) < .5) { az = to; upd(); return; } az += df*.2; upd(); requestAnimationFrame(s); })(); },
   mode(v){ wmode = v; wr.forEach(w => w.H = -1); upd(); },
   wh(v){ WH = +v; labels(); wr.forEach(w => w.H = -1); rebuildExtras(); upd(); },
   roof(v){ roofType = v; rebuildExtras(); wr.forEach(w => w.H = -1); upd(); },
@@ -1959,7 +2530,7 @@ window.v3 = {
   sel(v){ sunEl = +v; labels(); applySun(); },
   lamp(c){ lampsOn = c; applySun(); },
   day(c){ gid('v3-day').style.display = c ? 'block' : 'none'; },
-  png(){ ren.render(scene, cam); const a = document.createElement('a'); a.href = ren.domElement.toDataURL('image/png'); a.download = 'madori_3d.png'; a.click(); }
+  png(){ ren.render(scene, walkMode ? pcam : cam); const a = document.createElement('a'); a.href = ren.domElement.toDataURL('image/png'); a.download = 'madori_3d.png'; a.click(); }
 };
 })();
 </script>
